@@ -97,7 +97,7 @@ func TestSamples(t *testing.T) {
 	signature := fmt.Sprintf("t=%d,v1=%s", now, hex.EncodeToString(mac.Sum(nil)))
 	for name, err := range map[string]error{
 		"read": read(ctx, client), "write": write(ctx, client), "buy": buy(ctx, client),
-		"webhook": webhook(body, signature, "whsec"),
+		"webhook": webhook(body, signature, "whsec"), "examples": examples(ctx, client),
 	} {
 		if err != nil {
 			t.Error(name, err)
