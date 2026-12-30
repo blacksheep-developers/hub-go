@@ -216,23 +216,32 @@ type Deal struct {
 	StageID     *int64  `json:"stage_id"`
 	StageName   *string `json:"stage_name"`
 	// One of: open, won, lost.
-	Outcome             string    `json:"outcome"`
-	ValueCents          int64     `json:"value_cents"`
-	ExpectedCloseDate   *string   `json:"expected_close_date"`
-	PropertyAddress     *string   `json:"property_address"`
-	PropertyCity        *string   `json:"property_city"`
-	PropertyStateID     *int64    `json:"property_state_id"`
-	PropertyZip         *string   `json:"property_zip"`
-	ArvCents            *int64    `json:"arv_cents"`
-	AskingPriceCents    *int64    `json:"asking_price_cents"`
-	RepairEstimateCents *int64    `json:"repair_estimate_cents"`
-	OfferCashCents      *int64    `json:"offer_cash_cents"`
-	Source              *string   `json:"source"`
-	Probability         *int64    `json:"probability"`
-	Priority            *string   `json:"priority"`
-	Archived            bool      `json:"archived"`
-	CreatedAt           time.Time `json:"created_at"`
-	UpdatedAt           time.Time `json:"updated_at"`
+	Outcome                  string    `json:"outcome"`
+	ValueCents               int64     `json:"value_cents"`
+	ExpectedCloseDate        *string   `json:"expected_close_date"`
+	PropertyAddress          *string   `json:"property_address"`
+	PropertyCity             *string   `json:"property_city"`
+	PropertyStateID          *int64    `json:"property_state_id"`
+	PropertyZip              *string   `json:"property_zip"`
+	ArvCents                 *int64    `json:"arv_cents"`
+	AskingPriceCents         *int64    `json:"asking_price_cents"`
+	RepairEstimateCents      *int64    `json:"repair_estimate_cents"`
+	OfferCashCents           *int64    `json:"offer_cash_cents"`
+	Source                   *string   `json:"source"`
+	Probability              *int64    `json:"probability"`
+	Priority                 *string   `json:"priority"`
+	EarnestMoneyDueDate      *string   `json:"earnest_money_due_date"`
+	OptionEndDate            *string   `json:"option_end_date"`
+	InspectionDate           *string   `json:"inspection_date"`
+	TitleCommitmentDueDate   *string   `json:"title_commitment_due_date"`
+	TitleObjectionDueDate    *string   `json:"title_objection_due_date"`
+	FinancingDueDate         *string   `json:"financing_due_date"`
+	AssignmentDueDate        *string   `json:"assignment_due_date"`
+	BuyerEarnestMoneyDueDate *string   `json:"buyer_earnest_money_due_date"`
+	DatesDone                []string  `json:"dates_done"`
+	Archived                 bool      `json:"archived"`
+	CreatedAt                time.Time `json:"created_at"`
+	UpdatedAt                time.Time `json:"updated_at"`
 }
 
 // DealCreate is a record the API takes.
@@ -257,9 +266,27 @@ type DealCreate struct {
 	Source              *string `json:"source,omitempty"`
 	Probability         *int64  `json:"probability,omitempty"`
 	// One of: low, medium, high, urgent.
-	Priority   *string `json:"priority,omitempty"`
-	Title      string  `json:"title"`
-	ValueCents *int64  `json:"value_cents,omitempty"`
+	Priority *string `json:"priority,omitempty"`
+	// Earnest money and option fee
+	EarnestMoneyDueDate *string `json:"earnest_money_due_date,omitempty"`
+	// End of the option period
+	OptionEndDate *string `json:"option_end_date,omitempty"`
+	// Inspection or walkthrough
+	InspectionDate *string `json:"inspection_date,omitempty"`
+	// Title commitment
+	TitleCommitmentDueDate *string `json:"title_commitment_due_date,omitempty"`
+	// Title objections
+	TitleObjectionDueDate *string `json:"title_objection_due_date,omitempty"`
+	// Financing approval
+	FinancingDueDate *string `json:"financing_due_date,omitempty"`
+	// Assignment signed by
+	AssignmentDueDate *string `json:"assignment_due_date,omitempty"`
+	// Your buyer's earnest money
+	BuyerEarnestMoneyDueDate *string `json:"buyer_earnest_money_due_date,omitempty"`
+	// The dates already met. Replaces the list
+	DatesDone  []string `json:"dates_done,omitempty"`
+	Title      string   `json:"title"`
+	ValueCents *int64   `json:"value_cents,omitempty"`
 }
 
 // DealPage is a record the API returns.
@@ -290,9 +317,27 @@ type DealUpdate struct {
 	Source              *string `json:"source,omitempty"`
 	Probability         *int64  `json:"probability,omitempty"`
 	// One of: low, medium, high, urgent.
-	Priority   *string `json:"priority,omitempty"`
-	Title      *string `json:"title,omitempty"`
-	ValueCents *int64  `json:"value_cents,omitempty"`
+	Priority *string `json:"priority,omitempty"`
+	// Earnest money and option fee
+	EarnestMoneyDueDate *string `json:"earnest_money_due_date,omitempty"`
+	// End of the option period
+	OptionEndDate *string `json:"option_end_date,omitempty"`
+	// Inspection or walkthrough
+	InspectionDate *string `json:"inspection_date,omitempty"`
+	// Title commitment
+	TitleCommitmentDueDate *string `json:"title_commitment_due_date,omitempty"`
+	// Title objections
+	TitleObjectionDueDate *string `json:"title_objection_due_date,omitempty"`
+	// Financing approval
+	FinancingDueDate *string `json:"financing_due_date,omitempty"`
+	// Assignment signed by
+	AssignmentDueDate *string `json:"assignment_due_date,omitempty"`
+	// Your buyer's earnest money
+	BuyerEarnestMoneyDueDate *string `json:"buyer_earnest_money_due_date,omitempty"`
+	// The dates already met. Replaces the list
+	DatesDone  []string `json:"dates_done,omitempty"`
+	Title      *string  `json:"title,omitempty"`
+	ValueCents *int64   `json:"value_cents,omitempty"`
 	// Clear names values to empty, as the API spells them: "due_date".
 	Clear []string `json:"-"`
 }
@@ -442,11 +487,13 @@ type Ping struct {
 
 // Pipeline is a record the API returns.
 type Pipeline struct {
-	ID        int64   `json:"id"`
-	Name      string  `json:"name"`
-	IsDefault bool    `json:"is_default"`
-	IsShared  bool    `json:"is_shared"`
-	Stages    []Stage `json:"stages"`
+	ID        int64  `json:"id"`
+	Name      string `json:"name"`
+	IsDefault bool   `json:"is_default"`
+	IsShared  bool   `json:"is_shared"`
+	// True for the agent's own deals, such as wholesale, not a client's
+	IsOwnDeals bool    `json:"is_own_deals"`
+	Stages     []Stage `json:"stages"`
 }
 
 // PipelineList is a record the API returns.

@@ -20,7 +20,7 @@ import (
 )
 
 // Version of this library.
-const Version = "1.0.0"
+const Version = "1.1.0"
 
 // DefaultBaseURL is the live API.
 const DefaultBaseURL = "https://theblacksheephub.com/api/developer/v1"
