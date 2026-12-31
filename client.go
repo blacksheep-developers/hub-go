@@ -127,26 +127,32 @@ type CeClassList struct {
 
 // Contact is a record the API returns.
 type Contact struct {
-	ID             int64    `json:"id"`
-	FirstName      string   `json:"first_name"`
-	LastName       *string  `json:"last_name"`
-	Email          *string  `json:"email"`
-	Phone          *string  `json:"phone"`
-	PhoneSecondary *string  `json:"phone_secondary"`
-	Company        *string  `json:"company"`
-	JobTitle       *string  `json:"job_title"`
-	Address        *string  `json:"address"`
-	City           *string  `json:"city"`
-	State          *string  `json:"state"`
-	Zip            *string  `json:"zip"`
-	Country        *string  `json:"country"`
-	Source         *string  `json:"source"`
-	Type           string   `json:"type"`
-	Notes          *string  `json:"notes"`
-	Tags           []string `json:"tags"`
-	Stage          *string  `json:"stage"`
+	ID                int64    `json:"id"`
+	FirstName         string   `json:"first_name"`
+	LastName          *string  `json:"last_name"`
+	Email             *string  `json:"email"`
+	Phone             *string  `json:"phone"`
+	PhoneSecondary    *string  `json:"phone_secondary"`
+	Company           *string  `json:"company"`
+	JobTitle          *string  `json:"job_title"`
+	Address           *string  `json:"address"`
+	City              *string  `json:"city"`
+	State             *string  `json:"state"`
+	Zip               *string  `json:"zip"`
+	Country           *string  `json:"country"`
+	Source            *string  `json:"source"`
+	MarketingChannel  *string  `json:"marketing_channel"`
+	MarketingCampaign *string  `json:"marketing_campaign"`
+	Type              string   `json:"type"`
+	Notes             *string  `json:"notes"`
+	Tags              []string `json:"tags"`
+	Stage             *string  `json:"stage"`
 	// Do not call, text or email this person
 	DoNotContact bool `json:"do_not_contact"`
+	// Do not text this person
+	TextOptOut bool `json:"text_opt_out"`
+	// Send this person no marketing email
+	EmailOptOut bool `json:"email_opt_out"`
 	// Fields the Hub has a value for but cannot share, such as a skip traced phone
 	Withheld  []string  `json:"withheld"`
 	CreatedAt time.Time `json:"created_at"`
@@ -168,10 +174,30 @@ type ContactCreate struct {
 	Country        *string `json:"country,omitempty"`
 	// Where this person came from
 	Source *string `json:"source,omitempty"`
-	Notes  *string `json:"notes,omitempty"`
+	// How your marketing reached them, like Direct mail
+	MarketingChannel *string `json:"marketing_channel,omitempty"`
+	// Which campaign, like October postcards
+	MarketingCampaign *string `json:"marketing_campaign,omitempty"`
+	Notes             *string `json:"notes,omitempty"`
 	// Buyer, Seller, Lead and so on
-	Type      *string `json:"type,omitempty"`
-	FirstName string  `json:"first_name"`
+	Type *string `json:"type,omitempty"`
+	// Where they are with the agent. One of: prospect, new, contacted, appointment, agreement, closed, nurture, dead.
+	Stage *string `json:"stage,omitempty"`
+	// Replaces every tag
+	Tags []string `json:"tags,omitempty"`
+	// true: nobody calls, texts or emails them. Only the agent can undo it.
+	DoNotContact *bool `json:"do_not_contact,omitempty"`
+	// true: no more texts. Only the agent or the person can undo it.
+	TextOptOut *bool `json:"text_opt_out,omitempty"`
+	// true: no more marketing email. Only the agent or the person can undo it.
+	EmailOptOut *bool  `json:"email_opt_out,omitempty"`
+	FirstName   string `json:"first_name"`
+}
+
+// ContactMerge is a record the API takes.
+type ContactMerge struct {
+	// The contact that goes away. Everything on it moves.
+	DuplicateID int64 `json:"duplicate_id"`
 }
 
 // ContactPage is a record the API returns.
@@ -196,10 +222,28 @@ type ContactUpdate struct {
 	Country        *string `json:"country,omitempty"`
 	// Where this person came from
 	Source *string `json:"source,omitempty"`
-	Notes  *string `json:"notes,omitempty"`
+	// How your marketing reached them, like Direct mail
+	MarketingChannel *string `json:"marketing_channel,omitempty"`
+	// Which campaign, like October postcards
+	MarketingCampaign *string `json:"marketing_campaign,omitempty"`
+	Notes             *string `json:"notes,omitempty"`
 	// Buyer, Seller, Lead and so on
-	Type      *string `json:"type,omitempty"`
-	FirstName *string `json:"first_name,omitempty"`
+	Type *string `json:"type,omitempty"`
+	// Where they are with the agent. One of: prospect, new, contacted, appointment, agreement, closed, nurture, dead.
+	Stage *string `json:"stage,omitempty"`
+	// Replaces every tag
+	Tags []string `json:"tags,omitempty"`
+	// true: nobody calls, texts or emails them. Only the agent can undo it.
+	DoNotContact *bool `json:"do_not_contact,omitempty"`
+	// true: no more texts. Only the agent or the person can undo it.
+	TextOptOut *bool `json:"text_opt_out,omitempty"`
+	// true: no more marketing email. Only the agent or the person can undo it.
+	EmailOptOut *bool   `json:"email_opt_out,omitempty"`
+	FirstName   *string `json:"first_name,omitempty"`
+	// Adds to their tags
+	AddTags []string `json:"add_tags,omitempty"`
+	// Takes tags off
+	RemoveTags []string `json:"remove_tags,omitempty"`
 	// Clear names values to empty, as the API spells them: "due_date".
 	Clear []string `json:"-"`
 }
@@ -227,6 +271,9 @@ type Deal struct {
 	AskingPriceCents         *int64    `json:"asking_price_cents"`
 	RepairEstimateCents      *int64    `json:"repair_estimate_cents"`
 	OfferCashCents           *int64    `json:"offer_cash_cents"`
+	BuyPriceCents            *int64    `json:"buy_price_cents"`
+	ResalePriceCents         *int64    `json:"resale_price_cents"`
+	ClosingCostsCents        *int64    `json:"closing_costs_cents"`
 	Source                   *string   `json:"source"`
 	Probability              *int64    `json:"probability"`
 	Priority                 *string   `json:"priority"`
@@ -238,6 +285,8 @@ type Deal struct {
 	FinancingDueDate         *string   `json:"financing_due_date"`
 	AssignmentDueDate        *string   `json:"assignment_due_date"`
 	BuyerEarnestMoneyDueDate *string   `json:"buyer_earnest_money_due_date"`
+	AToBClosingDate          *string   `json:"a_to_b_closing_date"`
+	BToCClosingDate          *string   `json:"b_to_c_closing_date"`
 	DatesDone                []string  `json:"dates_done"`
 	Archived                 bool      `json:"archived"`
 	CreatedAt                time.Time `json:"created_at"`
@@ -284,8 +333,14 @@ type DealCreate struct {
 	AskingPriceCents    *int64  `json:"asking_price_cents,omitempty"`
 	RepairEstimateCents *int64  `json:"repair_estimate_cents,omitempty"`
 	OfferCashCents      *int64  `json:"offer_cash_cents,omitempty"`
-	Source              *string `json:"source,omitempty"`
-	Probability         *int64  `json:"probability,omitempty"`
+	// Double closing: what the agent pays the seller
+	BuyPriceCents *int64 `json:"buy_price_cents,omitempty"`
+	// Double closing: what the end buyer pays the agent
+	ResalePriceCents *int64 `json:"resale_price_cents,omitempty"`
+	// Double closing: what both closings cost the agent
+	ClosingCostsCents *int64  `json:"closing_costs_cents,omitempty"`
+	Source            *string `json:"source,omitempty"`
+	Probability       *int64  `json:"probability,omitempty"`
 	// One of: low, medium, high, urgent.
 	Priority *string `json:"priority,omitempty"`
 	// Earnest money and option fee
@@ -304,6 +359,10 @@ type DealCreate struct {
 	AssignmentDueDate *string `json:"assignment_due_date,omitempty"`
 	// Your buyer's earnest money
 	BuyerEarnestMoneyDueDate *string `json:"buyer_earnest_money_due_date,omitempty"`
+	// Double closing: the agent buys from the seller
+	AToBClosingDate *string `json:"a_to_b_closing_date,omitempty"`
+	// Double closing: the agent resells to the end buyer
+	BToCClosingDate *string `json:"b_to_c_closing_date,omitempty"`
 	// The dates already met. Replaces the list
 	DatesDone  []string `json:"dates_done,omitempty"`
 	Title      string   `json:"title"`
@@ -357,8 +416,14 @@ type DealUpdate struct {
 	AskingPriceCents    *int64  `json:"asking_price_cents,omitempty"`
 	RepairEstimateCents *int64  `json:"repair_estimate_cents,omitempty"`
 	OfferCashCents      *int64  `json:"offer_cash_cents,omitempty"`
-	Source              *string `json:"source,omitempty"`
-	Probability         *int64  `json:"probability,omitempty"`
+	// Double closing: what the agent pays the seller
+	BuyPriceCents *int64 `json:"buy_price_cents,omitempty"`
+	// Double closing: what the end buyer pays the agent
+	ResalePriceCents *int64 `json:"resale_price_cents,omitempty"`
+	// Double closing: what both closings cost the agent
+	ClosingCostsCents *int64  `json:"closing_costs_cents,omitempty"`
+	Source            *string `json:"source,omitempty"`
+	Probability       *int64  `json:"probability,omitempty"`
 	// One of: low, medium, high, urgent.
 	Priority *string `json:"priority,omitempty"`
 	// Earnest money and option fee
@@ -377,6 +442,10 @@ type DealUpdate struct {
 	AssignmentDueDate *string `json:"assignment_due_date,omitempty"`
 	// Your buyer's earnest money
 	BuyerEarnestMoneyDueDate *string `json:"buyer_earnest_money_due_date,omitempty"`
+	// Double closing: the agent buys from the seller
+	AToBClosingDate *string `json:"a_to_b_closing_date,omitempty"`
+	// Double closing: the agent resells to the end buyer
+	BToCClosingDate *string `json:"b_to_c_closing_date,omitempty"`
 	// The dates already met. Replaces the list
 	DatesDone  []string `json:"dates_done,omitempty"`
 	Title      *string  `json:"title,omitempty"`
@@ -468,6 +537,68 @@ type GroupList struct {
 	NextCursor *string `json:"next_cursor"`
 }
 
+// KpiMonth is a record the API returns.
+type KpiMonth struct {
+	// Closed deals the agent bought and resold
+	DoubleClosings int64 `json:"double_closings"`
+	// Closings that paid a commission. The amounts are not in the API
+	CommissionClosings int64 `json:"commission_closings"`
+	// Closed, and what it made is not known to this app. Never counted as 0
+	ClosingsWithoutAmount int64 `json:"closings_without_amount"`
+	AssignmentFeesCents   int64 `json:"assignment_fees_cents"`
+	// Resale price less buy price and closing costs. Below 0 is a loss
+	DoubleClosingProfitCents int64 `json:"double_closing_profit_cents"`
+	// Assignment fees plus double-closing profit
+	MadeCents                       int64  `json:"made_cents"`
+	SpentCents                      int64  `json:"spent_cents"`
+	QualifiedLeads                  int64  `json:"qualified_leads"`
+	CostPerQualifiedLeadCents       *int64 `json:"cost_per_qualified_lead_cents"`
+	Offers                          int64  `json:"offers"`
+	Contracts                       int64  `json:"contracts"`
+	Closed                          int64  `json:"closed"`
+	AverageAssignmentFeeCents       *int64 `json:"average_assignment_fee_cents"`
+	AverageDoubleClosingProfitCents *int64 `json:"average_double_closing_profit_cents"`
+	// Like 2027-03
+	Month string `json:"month"`
+}
+
+// KpiNumbers is a record the API returns.
+type KpiNumbers struct {
+	// Closed deals the agent bought and resold
+	DoubleClosings int64 `json:"double_closings"`
+	// Closings that paid a commission. The amounts are not in the API
+	CommissionClosings int64 `json:"commission_closings"`
+	// Closed, and what it made is not known to this app. Never counted as 0
+	ClosingsWithoutAmount int64 `json:"closings_without_amount"`
+	AssignmentFeesCents   int64 `json:"assignment_fees_cents"`
+	// Resale price less buy price and closing costs. Below 0 is a loss
+	DoubleClosingProfitCents int64 `json:"double_closing_profit_cents"`
+	// Assignment fees plus double-closing profit
+	MadeCents                       int64  `json:"made_cents"`
+	SpentCents                      int64  `json:"spent_cents"`
+	QualifiedLeads                  int64  `json:"qualified_leads"`
+	CostPerQualifiedLeadCents       *int64 `json:"cost_per_qualified_lead_cents"`
+	Offers                          int64  `json:"offers"`
+	Contracts                       int64  `json:"contracts"`
+	Closed                          int64  `json:"closed"`
+	AverageAssignmentFeeCents       *int64 `json:"average_assignment_fee_cents"`
+	AverageDoubleClosingProfitCents *int64 `json:"average_double_closing_profit_cents"`
+}
+
+// KpiReport is a record the API returns.
+type KpiReport struct {
+	FromMonth string  `json:"from_month"`
+	ToMonth   string  `json:"to_month"`
+	Source    *string `json:"source"`
+	// Oldest first
+	Months []KpiMonth `json:"months"`
+	Total  KpiNumbers `json:"total"`
+	// What source can be
+	Sources []string `json:"sources"`
+	// True when some of the agent's people, deals or spending are not in these numbers: they stay inside the Hub, or the agent kept this app to some pipelines or groups. The Hub's own page can show more
+	LeftOut bool `json:"left_out"`
+}
+
 // LeadList is a record the API returns.
 type LeadList struct {
 	ID           int64  `json:"id"`
@@ -486,6 +617,159 @@ type LeadListPage struct {
 	NextCursor *string    `json:"next_cursor"`
 }
 
+// MailCampaign is a record the API returns.
+type MailCampaign struct {
+	FirstMailedOn *string `json:"first_mailed_on"`
+	LastMailedOn  *string `json:"last_mailed_on"`
+	Sent          int64   `json:"sent"`
+	// Pieces that reached the mailbox
+	Delivered int64 `json:"delivered"`
+	// How many of delivered had no scan, so the date is worked out
+	DeliveredEstimated int64 `json:"delivered_estimated"`
+	// Pieces the post office sent back
+	Returned int64 `json:"returned"`
+	// Owners who opened the piece's link, or answered within 90 days of it
+	Responses            int64  `json:"responses"`
+	Appointments         int64  `json:"appointments"`
+	Deals                int64  `json:"deals"`
+	CostCents            int64  `json:"cost_cents"`
+	CostPerResponseCents *int64 `json:"cost_per_response_cents"`
+	CostPerDealCents     *int64 `json:"cost_per_deal_cents"`
+	ID                   int64  `json:"id"`
+	Name                 string `json:"name"`
+	// One of: draft, active, paused, done, archived.
+	Status    string     `json:"status"`
+	CreatedAt time.Time  `json:"created_at"`
+	StartedAt *time.Time `json:"started_at"`
+	// True when some of the agent's people, deals or spending are not in these numbers: they stay inside the Hub, or the agent kept this app to some pipelines or groups. The Hub's own page can show more
+	LeftOut bool `json:"left_out"`
+}
+
+// MailCampaignDetail is a record the API returns.
+type MailCampaignDetail struct {
+	FirstMailedOn *string `json:"first_mailed_on"`
+	LastMailedOn  *string `json:"last_mailed_on"`
+	Sent          int64   `json:"sent"`
+	// Pieces that reached the mailbox
+	Delivered int64 `json:"delivered"`
+	// How many of delivered had no scan, so the date is worked out
+	DeliveredEstimated int64 `json:"delivered_estimated"`
+	// Pieces the post office sent back
+	Returned int64 `json:"returned"`
+	// Owners who opened the piece's link, or answered within 90 days of it
+	Responses            int64  `json:"responses"`
+	Appointments         int64  `json:"appointments"`
+	Deals                int64  `json:"deals"`
+	CostCents            int64  `json:"cost_cents"`
+	CostPerResponseCents *int64 `json:"cost_per_response_cents"`
+	CostPerDealCents     *int64 `json:"cost_per_deal_cents"`
+	ID                   int64  `json:"id"`
+	Name                 string `json:"name"`
+	// One of: draft, active, paused, done, archived.
+	Status    string     `json:"status"`
+	CreatedAt time.Time  `json:"created_at"`
+	StartedAt *time.Time `json:"started_at"`
+	// True when some of the agent's people, deals or spending are not in these numbers: they stay inside the Hub, or the agent kept this app to some pipelines or groups. The Hub's own page can show more
+	LeftOut bool       `json:"left_out"`
+	Steps   []MailStep `json:"steps"`
+}
+
+// MailCampaignPage is a record the API returns.
+type MailCampaignPage struct {
+	Data       []MailCampaign `json:"data"`
+	NextCursor *string        `json:"next_cursor"`
+}
+
+// MailStep is a record the API returns.
+type MailStep struct {
+	FirstMailedOn *string `json:"first_mailed_on"`
+	LastMailedOn  *string `json:"last_mailed_on"`
+	Sent          int64   `json:"sent"`
+	// Pieces that reached the mailbox
+	Delivered int64 `json:"delivered"`
+	// How many of delivered had no scan, so the date is worked out
+	DeliveredEstimated int64 `json:"delivered_estimated"`
+	// Pieces the post office sent back
+	Returned int64 `json:"returned"`
+	// Owners who opened the piece's link, or answered within 90 days of it
+	Responses            int64  `json:"responses"`
+	Appointments         int64  `json:"appointments"`
+	Deals                int64  `json:"deals"`
+	CostCents            int64  `json:"cost_cents"`
+	CostPerResponseCents *int64 `json:"cost_per_response_cents"`
+	CostPerDealCents     *int64 `json:"cost_per_deal_cents"`
+	// 1 is the first piece
+	Step int64 `json:"step"`
+	// Days after the piece before it
+	DelayDays *int64 `json:"delay_days"`
+}
+
+// MarketingNumbers is a record the API returns.
+type MarketingNumbers struct {
+	// Closed deals the agent bought and resold
+	DoubleClosings int64 `json:"double_closings"`
+	// Closings that paid a commission. The amounts are not in the API
+	CommissionClosings int64 `json:"commission_closings"`
+	// Closed, and what it made is not known to this app. Never counted as 0
+	ClosingsWithoutAmount int64 `json:"closings_without_amount"`
+	AssignmentFeesCents   int64 `json:"assignment_fees_cents"`
+	// Resale price less buy price and closing costs. Below 0 is a loss
+	DoubleClosingProfitCents int64 `json:"double_closing_profit_cents"`
+	// Assignment fees plus double-closing profit
+	MadeCents           int64  `json:"made_cents"`
+	People              int64  `json:"people"`
+	Leads               int64  `json:"leads"`
+	Appointments        int64  `json:"appointments"`
+	Contracts           int64  `json:"contracts"`
+	Closed              int64  `json:"closed"`
+	SpentCents          int64  `json:"spent_cents"`
+	CostPerLeadCents    *int64 `json:"cost_per_lead_cents"`
+	CostPerClosingCents *int64 `json:"cost_per_closing_cents"`
+	// made_cents less spent_cents. Commissions are not in it
+	ProfitCents int64 `json:"profit_cents"`
+}
+
+// MarketingReport is a record the API returns.
+type MarketingReport struct {
+	// One of: source, channel, campaign.
+	By string `json:"by"`
+	// One of: 30_days, 90_days, 12_months, all_time.
+	Period string `json:"period"`
+	// Most profit first
+	Data  []MarketingRow   `json:"data"`
+	Total MarketingNumbers `json:"total"`
+	// True when some of the agent's people, deals or spending are not in these numbers: they stay inside the Hub, or the agent kept this app to some pipelines or groups. The Hub's own page can show more
+	LeftOut    bool    `json:"left_out"`
+	NextCursor *string `json:"next_cursor"`
+}
+
+// MarketingRow is a record the API returns.
+type MarketingRow struct {
+	// Closed deals the agent bought and resold
+	DoubleClosings int64 `json:"double_closings"`
+	// Closings that paid a commission. The amounts are not in the API
+	CommissionClosings int64 `json:"commission_closings"`
+	// Closed, and what it made is not known to this app. Never counted as 0
+	ClosingsWithoutAmount int64 `json:"closings_without_amount"`
+	AssignmentFeesCents   int64 `json:"assignment_fees_cents"`
+	// Resale price less buy price and closing costs. Below 0 is a loss
+	DoubleClosingProfitCents int64 `json:"double_closing_profit_cents"`
+	// Assignment fees plus double-closing profit
+	MadeCents           int64  `json:"made_cents"`
+	People              int64  `json:"people"`
+	Leads               int64  `json:"leads"`
+	Appointments        int64  `json:"appointments"`
+	Contracts           int64  `json:"contracts"`
+	Closed              int64  `json:"closed"`
+	SpentCents          int64  `json:"spent_cents"`
+	CostPerLeadCents    *int64 `json:"cost_per_lead_cents"`
+	CostPerClosingCents *int64 `json:"cost_per_closing_cents"`
+	// made_cents less spent_cents. Commissions are not in it
+	ProfitCents int64 `json:"profit_cents"`
+	// The source, channel or campaign, or "Not recorded"
+	Name string `json:"name"`
+}
+
 // Me is a record the API returns.
 type Me struct {
 	App string `json:"app"`
@@ -496,6 +780,37 @@ type Me struct {
 	Permissions         []string `json:"permissions"`
 	MonthlyCapCents     int64    `json:"monthly_cap_cents"`
 	SpentThisMonthCents int64    `json:"spent_this_month_cents"`
+}
+
+// Message is a record the API returns.
+type Message struct {
+	ID        int64 `json:"id"`
+	ContactID int64 `json:"contact_id"`
+	// One of: text, email.
+	Channel string `json:"channel"`
+	// One of: sent, received.
+	Direction string  `json:"direction"`
+	Subject   *string `json:"subject"`
+	Text      string  `json:"text"`
+	// Who sent it, when it was sent. One of: agent, app, automatic.
+	SentBy    *string   `json:"sent_by"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+// MessageCreate: Goes out from the agent's own number or email address, as the agent.
+type MessageCreate struct {
+	// One of: text, email.
+	Channel string `json:"channel"`
+	// What to say. A text can be 1,200 characters at most.
+	Text string `json:"text"`
+	// For an email
+	Subject *string `json:"subject,omitempty"`
+}
+
+// MessagePage is a record the API returns.
+type MessagePage struct {
+	Data       []Message `json:"data"`
+	NextCursor *string   `json:"next_cursor"`
 }
 
 // NewWebhook is a record the API returns.
@@ -704,10 +1019,12 @@ type Task struct {
 	// One of: pending, in_progress, completed.
 	Status string `json:"status"`
 	// One of: low, medium, high, urgent.
-	Priority    string     `json:"priority"`
-	DueDate     *string    `json:"due_date"`
-	DueTime     *string    `json:"due_time"`
-	ContactID   *int64     `json:"contact_id"`
+	Priority  string  `json:"priority"`
+	DueDate   *string `json:"due_date"`
+	DueTime   *string `json:"due_time"`
+	ContactID *int64  `json:"contact_id"`
+	// Who it is for
+	AssignedTo  *int64     `json:"assigned_to"`
 	CompletedAt *time.Time `json:"completed_at"`
 	CreatedAt   time.Time  `json:"created_at"`
 	UpdatedAt   time.Time  `json:"updated_at"`
@@ -720,15 +1037,31 @@ type TaskCreate struct {
 	// 24 hour, Central: 14:30
 	DueTime *string `json:"due_time,omitempty"`
 	// One of: low, medium, high, urgent.
-	Priority  *string `json:"priority,omitempty"`
-	Title     string  `json:"title"`
-	ContactID *int64  `json:"contact_id,omitempty"`
+	Priority *string `json:"priority,omitempty"`
+	// Someone on the agent's team, from `listTaskPeople`
+	AssignedTo *int64 `json:"assigned_to,omitempty"`
+	Title      string `json:"title"`
+	ContactID  *int64 `json:"contact_id,omitempty"`
 }
 
 // TaskPage is a record the API returns.
 type TaskPage struct {
 	Data       []Task  `json:"data"`
 	NextCursor *string `json:"next_cursor"`
+}
+
+// TaskPeople is a record the API returns.
+type TaskPeople struct {
+	Data       []TaskPerson `json:"data"`
+	NextCursor *string      `json:"next_cursor"`
+}
+
+// TaskPerson is a record the API returns.
+type TaskPerson struct {
+	ID   int64  `json:"id"`
+	Name string `json:"name"`
+	// The agent this app works for
+	IsAgent bool `json:"is_agent"`
 }
 
 // TaskUpdate: Send only what changes.
@@ -739,7 +1072,9 @@ type TaskUpdate struct {
 	DueTime *string `json:"due_time,omitempty"`
 	// One of: low, medium, high, urgent.
 	Priority *string `json:"priority,omitempty"`
-	Title    *string `json:"title,omitempty"`
+	// Someone on the agent's team, from `listTaskPeople`
+	AssignedTo *int64  `json:"assigned_to,omitempty"`
+	Title      *string `json:"title,omitempty"`
 	// true finishes it, false reopens it
 	Completed *bool `json:"completed,omitempty"`
 	// Clear names values to empty, as the API spells them: "due_date".
@@ -780,7 +1115,7 @@ type Webhook struct {
 type WebhookCreate struct {
 	// An https:// address of yours
 	URL string `json:"url"`
-	// Any of: contact.created, contact.updated, contact.deleted, task.created, task.updated, task.completed, task.deleted, deal.created, deal.updated, deal.deleted, appointment.created, appointment.updated
+	// Any of: contact.created, contact.updated, contact.deleted, contact.stage_changed, contact.do_not_contact, text.received, text.sent, email.received, email.sent, note.created, task.created, task.updated, task.completed, task.deleted, deal.created, deal.updated, deal.deleted, appointment.created, appointment.updated, campaign.joined, campaign.completed, campaign.stopped
 	Events []string `json:"events"`
 }
 
@@ -901,6 +1236,15 @@ func (s *ContactsService) Delete(ctx context.Context, contactID int64) error {
 	return s.t.send(ctx, "DELETE", "/contacts/"+strconv.FormatInt(contactID, 10), call{}, nil)
 }
 
+// Merge: Merge a duplicate into a contact. Needs `contacts:write`.
+func (s *ContactsService) Merge(ctx context.Context, contactID int64, body ContactMerge) (*Contact, error) {
+	out := new(Contact)
+	if err := s.t.send(ctx, "POST", "/contacts/"+strconv.FormatInt(contactID, 10)+"/merge", call{body: body}, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // GroupsService is the groups part of the API.
 type GroupsService struct{ t *transport }
 
@@ -948,6 +1292,52 @@ func (s *GroupsService) AddContacts(ctx context.Context, groupID int64, body Gro
 // RemoveContact: Take a contact out of a group. Needs `contacts:write`.
 func (s *GroupsService) RemoveContact(ctx context.Context, groupID int64, contactID int64) error {
 	return s.t.send(ctx, "DELETE", "/groups/"+strconv.FormatInt(groupID, 10)+"/contacts/"+strconv.FormatInt(contactID, 10), call{}, nil)
+}
+
+// MessagesService is the messages part of the API.
+type MessagesService struct{ t *transport }
+
+// MessagesListParams narrows MessagesService.List. Leave out what you do not need.
+type MessagesListParams struct {
+	Limit  *int64
+	Cursor *string
+}
+
+func (p *MessagesListParams) values() url.Values {
+	v := url.Values{}
+	if p == nil {
+		return v
+	}
+	if p.Limit != nil {
+		v.Set("limit", strconv.FormatInt(*p.Limit, 10))
+	}
+	if p.Cursor != nil {
+		v.Set("cursor", *p.Cursor)
+	}
+	return v
+}
+
+// List: List texts and emails with a contact. Needs `messages:read`.
+func (s *MessagesService) List(ctx context.Context, contactID int64, params *MessagesListParams) (*MessagePage, error) {
+	out := new(MessagePage)
+	if err := s.t.send(ctx, "GET", "/contacts/"+strconv.FormatInt(contactID, 10)+"/messages", call{query: params.values()}, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// All: List texts and emails with a contact, page after page. Needs `messages:read`.
+func (s *MessagesService) All(ctx context.Context, contactID int64, params *MessagesListParams) iter.Seq2[Message, error] {
+	return pages[Message](ctx, s.t, "/contacts/"+strconv.FormatInt(contactID, 10)+"/messages", params.values())
+}
+
+// Send: Send one text or email. Needs `messages:send`.
+func (s *MessagesService) Send(ctx context.Context, contactID int64, body MessageCreate, options ...CallOption) (*Message, error) {
+	out := new(Message)
+	if err := s.t.send(ctx, "POST", "/contacts/"+strconv.FormatInt(contactID, 10)+"/messages", call{body: body}.with(options), out); err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 // NotesService is the notes part of the API.
@@ -1025,6 +1415,15 @@ func (s *TasksService) All(ctx context.Context, params *TasksListParams) iter.Se
 func (s *TasksService) Create(ctx context.Context, body TaskCreate, options ...CallOption) (*Task, error) {
 	out := new(Task)
 	if err := s.t.send(ctx, "POST", "/tasks", call{body: body}.with(options), out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// People: List who a task can be given to. Needs `tasks:read`.
+func (s *TasksService) People(ctx context.Context) (*TaskPeople, error) {
+	out := new(TaskPeople)
+	if err := s.t.send(ctx, "GET", "/tasks/people", call{}, out); err != nil {
 		return nil, err
 	}
 	return out, nil
@@ -1441,6 +1840,123 @@ func (s *HomesService) GetPropertyRecord(ctx context.Context, body RecordQuestio
 	return out, nil
 }
 
+// ReportsService is the reports part of the API.
+type ReportsService struct{ t *transport }
+
+// ReportsKpisParams narrows ReportsService.Kpis. Leave out what you do not need.
+type ReportsKpisParams struct {
+	// A month, like 2027-03
+	FromMonth *string
+	// A month, like 2027-03
+	ToMonth *string
+	Source  *string
+}
+
+func (p *ReportsKpisParams) values() url.Values {
+	v := url.Values{}
+	if p == nil {
+		return v
+	}
+	if p.FromMonth != nil {
+		v.Set("from_month", *p.FromMonth)
+	}
+	if p.ToMonth != nil {
+		v.Set("to_month", *p.ToMonth)
+	}
+	if p.Source != nil {
+		v.Set("source", *p.Source)
+	}
+	return v
+}
+
+// Kpis: Read the KPI dashboard, month by month. Needs `reports:read`.
+func (s *ReportsService) Kpis(ctx context.Context, params *ReportsKpisParams) (*KpiReport, error) {
+	out := new(KpiReport)
+	if err := s.t.send(ctx, "GET", "/reports/kpis", call{query: params.values()}, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// ReportsMarketingParams narrows ReportsService.Marketing. Leave out what you do not need.
+type ReportsMarketingParams struct {
+	// One of: source, channel, campaign.
+	By *string
+	// When the people were added. One of: 30_days, 90_days, 12_months, all_time.
+	Period *string
+}
+
+func (p *ReportsMarketingParams) values() url.Values {
+	v := url.Values{}
+	if p == nil {
+		return v
+	}
+	if p.By != nil {
+		v.Set("by", *p.By)
+	}
+	if p.Period != nil {
+		v.Set("period", *p.Period)
+	}
+	return v
+}
+
+// Marketing: Read cost, leads, deals and profit by source, channel or campaign. Needs `reports:read`.
+func (s *ReportsService) Marketing(ctx context.Context, params *ReportsMarketingParams) (*MarketingReport, error) {
+	out := new(MarketingReport)
+	if err := s.t.send(ctx, "GET", "/reports/marketing", call{query: params.values()}, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// ReportsMailCampaignsParams narrows ReportsService.MailCampaigns. Leave out what you do not need.
+type ReportsMailCampaignsParams struct {
+	Limit  *int64
+	Cursor *string
+	// One of: draft, active, paused, done, archived.
+	Status *string
+}
+
+func (p *ReportsMailCampaignsParams) values() url.Values {
+	v := url.Values{}
+	if p == nil {
+		return v
+	}
+	if p.Limit != nil {
+		v.Set("limit", strconv.FormatInt(*p.Limit, 10))
+	}
+	if p.Cursor != nil {
+		v.Set("cursor", *p.Cursor)
+	}
+	if p.Status != nil {
+		v.Set("status", *p.Status)
+	}
+	return v
+}
+
+// MailCampaigns: List mail campaigns and their results. Needs `reports:read`.
+func (s *ReportsService) MailCampaigns(ctx context.Context, params *ReportsMailCampaignsParams) (*MailCampaignPage, error) {
+	out := new(MailCampaignPage)
+	if err := s.t.send(ctx, "GET", "/mail-campaigns", call{query: params.values()}, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// MailCampaignsAll: List mail campaigns and their results, page after page. Needs `reports:read`.
+func (s *ReportsService) MailCampaignsAll(ctx context.Context, params *ReportsMailCampaignsParams) iter.Seq2[MailCampaign, error] {
+	return pages[MailCampaign](ctx, s.t, "/mail-campaigns", params.values())
+}
+
+// MailCampaign: Get one mail campaign, piece by piece. Needs `reports:read`.
+func (s *ReportsService) MailCampaign(ctx context.Context, campaignID int64) (*MailCampaignDetail, error) {
+	out := new(MailCampaignDetail)
+	if err := s.t.send(ctx, "GET", "/mail-campaigns/"+strconv.FormatInt(campaignID, 10), call{}, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // TransactionsService is the transactions part of the API.
 type TransactionsService struct{ t *transport }
 
@@ -1590,6 +2106,7 @@ type Client struct {
 	Account      *AccountService
 	Contacts     *ContactsService
 	Groups       *GroupsService
+	Messages     *MessagesService
 	Notes        *NotesService
 	Tasks        *TasksService
 	Reminders    *RemindersService
@@ -1599,6 +2116,7 @@ type Client struct {
 	Campaigns    *CampaignsService
 	Lists        *ListsService
 	Homes        *HomesService
+	Reports      *ReportsService
 	Transactions *TransactionsService
 	Events       *EventsService
 	Classes      *ClassesService
@@ -1612,6 +2130,7 @@ func NewClient(apiKey string, options ...Option) *Client {
 		Account:      &AccountService{t},
 		Contacts:     &ContactsService{t},
 		Groups:       &GroupsService{t},
+		Messages:     &MessagesService{t},
 		Notes:        &NotesService{t},
 		Tasks:        &TasksService{t},
 		Reminders:    &RemindersService{t},
@@ -1621,6 +2140,7 @@ func NewClient(apiKey string, options ...Option) *Client {
 		Campaigns:    &CampaignsService{t},
 		Lists:        &ListsService{t},
 		Homes:        &HomesService{t},
+		Reports:      &ReportsService{t},
 		Transactions: &TransactionsService{t},
 		Events:       &EventsService{t},
 		Classes:      &ClassesService{t},

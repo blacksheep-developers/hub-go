@@ -20,17 +20,20 @@ func every(t *testing.T, client *Client) {
 			t.Error("contacts.All", err)
 		}
 	}
-	if _, err := client.Contacts.Create(ctx, ContactCreate{LastName: Ptr("Zoë & Co"), Email: Ptr("Zoë & Co"), Phone: Ptr("Zoë & Co"), PhoneSecondary: Ptr("Zoë & Co"), Company: Ptr("Zoë & Co"), JobTitle: Ptr("Zoë & Co"), Address: Ptr("Zoë & Co"), City: Ptr("Zoë & Co"), State: Ptr("Zoë & Co"), Zip: Ptr("Zoë & Co"), Country: Ptr("Zoë & Co"), Source: Ptr("Zoë & Co"), Notes: Ptr("Zoë & Co"), Type: Ptr("Zoë & Co"), FirstName: "Zoë & Co"}); err != nil {
+	if _, err := client.Contacts.Create(ctx, ContactCreate{LastName: Ptr("Zoë & Co"), Email: Ptr("Zoë & Co"), Phone: Ptr("Zoë & Co"), PhoneSecondary: Ptr("Zoë & Co"), Company: Ptr("Zoë & Co"), JobTitle: Ptr("Zoë & Co"), Address: Ptr("Zoë & Co"), City: Ptr("Zoë & Co"), State: Ptr("Zoë & Co"), Zip: Ptr("Zoë & Co"), Country: Ptr("Zoë & Co"), Source: Ptr("Zoë & Co"), MarketingChannel: Ptr("Zoë & Co"), MarketingCampaign: Ptr("Zoë & Co"), Notes: Ptr("Zoë & Co"), Type: Ptr("Zoë & Co"), Stage: Ptr("prospect"), Tags: []string{"Zoë & Co"}, DoNotContact: Ptr(true), TextOptOut: Ptr(true), EmailOptOut: Ptr(true), FirstName: "Zoë & Co"}); err != nil {
 		t.Error("contacts.Create", err)
 	}
 	if _, err := client.Contacts.Get(ctx, 7); err != nil {
 		t.Error("contacts.Get", err)
 	}
-	if _, err := client.Contacts.Update(ctx, 7, ContactUpdate{LastName: Ptr("Zoë & Co"), Email: Ptr("Zoë & Co"), Phone: Ptr("Zoë & Co"), PhoneSecondary: Ptr("Zoë & Co"), Company: Ptr("Zoë & Co"), JobTitle: Ptr("Zoë & Co"), Address: Ptr("Zoë & Co"), City: Ptr("Zoë & Co"), State: Ptr("Zoë & Co"), Zip: Ptr("Zoë & Co"), Country: Ptr("Zoë & Co"), Source: Ptr("Zoë & Co"), Notes: Ptr("Zoë & Co"), Type: Ptr("Zoë & Co"), FirstName: Ptr("Zoë & Co")}); err != nil {
+	if _, err := client.Contacts.Update(ctx, 7, ContactUpdate{LastName: Ptr("Zoë & Co"), Email: Ptr("Zoë & Co"), Phone: Ptr("Zoë & Co"), PhoneSecondary: Ptr("Zoë & Co"), Company: Ptr("Zoë & Co"), JobTitle: Ptr("Zoë & Co"), Address: Ptr("Zoë & Co"), City: Ptr("Zoë & Co"), State: Ptr("Zoë & Co"), Zip: Ptr("Zoë & Co"), Country: Ptr("Zoë & Co"), Source: Ptr("Zoë & Co"), MarketingChannel: Ptr("Zoë & Co"), MarketingCampaign: Ptr("Zoë & Co"), Notes: Ptr("Zoë & Co"), Type: Ptr("Zoë & Co"), Stage: Ptr("prospect"), Tags: []string{"Zoë & Co"}, DoNotContact: Ptr(true), TextOptOut: Ptr(true), EmailOptOut: Ptr(true), FirstName: Ptr("Zoë & Co"), AddTags: []string{"Zoë & Co"}, RemoveTags: []string{"Zoë & Co"}}); err != nil {
 		t.Error("contacts.Update", err)
 	}
 	if err := client.Contacts.Delete(ctx, 7); err != nil {
 		t.Error("contacts.Delete", err)
+	}
+	if _, err := client.Contacts.Merge(ctx, 7, ContactMerge{DuplicateID: int64(7)}); err != nil {
+		t.Error("contacts.Merge", err)
 	}
 	if _, err := client.Groups.List(ctx); err != nil {
 		t.Error("groups.List", err)
@@ -56,6 +59,17 @@ func every(t *testing.T, client *Client) {
 	if _, err := client.Notes.Create(ctx, 7, NoteCreate{Text: "Zoë & Co", Pinned: Ptr(true)}); err != nil {
 		t.Error("notes.Create", err)
 	}
+	if _, err := client.Messages.List(ctx, 7, &MessagesListParams{Limit: Ptr(int64(7)), Cursor: Ptr("0")}); err != nil {
+		t.Error("messages.List", err)
+	}
+	for _, err := range client.Messages.All(ctx, 7, &MessagesListParams{Limit: Ptr(int64(7))}) {
+		if err != nil {
+			t.Error("messages.All", err)
+		}
+	}
+	if _, err := client.Messages.Send(ctx, 7, MessageCreate{Channel: "text", Text: "Zoë & Co", Subject: Ptr("Zoë & Co")}); err != nil {
+		t.Error("messages.Send", err)
+	}
 	if _, err := client.Tasks.List(ctx, &TasksListParams{Limit: Ptr(int64(7)), Cursor: Ptr("0"), Status: Ptr("pending"), ContactID: Ptr(int64(7)), DueBefore: Ptr("2027-03-04")}); err != nil {
 		t.Error("tasks.List", err)
 	}
@@ -64,13 +78,16 @@ func every(t *testing.T, client *Client) {
 			t.Error("tasks.All", err)
 		}
 	}
-	if _, err := client.Tasks.Create(ctx, TaskCreate{Description: Ptr("Zoë & Co"), DueDate: Ptr("2027-03-04"), DueTime: Ptr("Zoë & Co"), Priority: Ptr("low"), Title: "Zoë & Co", ContactID: Ptr(int64(7))}); err != nil {
+	if _, err := client.Tasks.Create(ctx, TaskCreate{Description: Ptr("Zoë & Co"), DueDate: Ptr("2027-03-04"), DueTime: Ptr("Zoë & Co"), Priority: Ptr("low"), AssignedTo: Ptr(int64(7)), Title: "Zoë & Co", ContactID: Ptr(int64(7))}); err != nil {
 		t.Error("tasks.Create", err)
+	}
+	if _, err := client.Tasks.People(ctx); err != nil {
+		t.Error("tasks.People", err)
 	}
 	if _, err := client.Tasks.Get(ctx, 7); err != nil {
 		t.Error("tasks.Get", err)
 	}
-	if _, err := client.Tasks.Update(ctx, 7, TaskUpdate{Description: Ptr("Zoë & Co"), DueDate: Ptr("2027-03-04"), DueTime: Ptr("Zoë & Co"), Priority: Ptr("low"), Title: Ptr("Zoë & Co"), Completed: Ptr(true)}); err != nil {
+	if _, err := client.Tasks.Update(ctx, 7, TaskUpdate{Description: Ptr("Zoë & Co"), DueDate: Ptr("2027-03-04"), DueTime: Ptr("Zoë & Co"), Priority: Ptr("low"), AssignedTo: Ptr(int64(7)), Title: Ptr("Zoë & Co"), Completed: Ptr(true)}); err != nil {
 		t.Error("tasks.Update", err)
 	}
 	if err := client.Tasks.Delete(ctx, 7); err != nil {
@@ -107,13 +124,13 @@ func every(t *testing.T, client *Client) {
 			t.Error("deals.All", err)
 		}
 	}
-	if _, err := client.Deals.Create(ctx, DealCreate{Description: Ptr("Zoë & Co"), DealType: Ptr("Zoë & Co"), ContactID: Ptr(int64(7)), PipelineID: Ptr(int64(7)), StageID: Ptr(int64(7)), ExpectedCloseDate: Ptr("2027-03-04"), PropertyAddress: Ptr("Zoë & Co"), PropertyCity: Ptr("Zoë & Co"), PropertyStateID: Ptr(int64(7)), PropertyZip: Ptr("Zoë & Co"), ArvCents: Ptr(int64(7)), AskingPriceCents: Ptr(int64(7)), RepairEstimateCents: Ptr(int64(7)), OfferCashCents: Ptr(int64(7)), Source: Ptr("Zoë & Co"), Probability: Ptr(int64(7)), Priority: Ptr("low"), EarnestMoneyDueDate: Ptr("2027-03-04"), OptionEndDate: Ptr("2027-03-04"), InspectionDate: Ptr("2027-03-04"), TitleCommitmentDueDate: Ptr("2027-03-04"), TitleObjectionDueDate: Ptr("2027-03-04"), FinancingDueDate: Ptr("2027-03-04"), AssignmentDueDate: Ptr("2027-03-04"), BuyerEarnestMoneyDueDate: Ptr("2027-03-04"), DatesDone: []string{"earnest_money_due_date"}, Title: "Zoë & Co", ValueCents: Ptr(int64(7))}); err != nil {
+	if _, err := client.Deals.Create(ctx, DealCreate{Description: Ptr("Zoë & Co"), DealType: Ptr("Zoë & Co"), ContactID: Ptr(int64(7)), PipelineID: Ptr(int64(7)), StageID: Ptr(int64(7)), ExpectedCloseDate: Ptr("2027-03-04"), PropertyAddress: Ptr("Zoë & Co"), PropertyCity: Ptr("Zoë & Co"), PropertyStateID: Ptr(int64(7)), PropertyZip: Ptr("Zoë & Co"), ArvCents: Ptr(int64(7)), AskingPriceCents: Ptr(int64(7)), RepairEstimateCents: Ptr(int64(7)), OfferCashCents: Ptr(int64(7)), BuyPriceCents: Ptr(int64(7)), ResalePriceCents: Ptr(int64(7)), ClosingCostsCents: Ptr(int64(7)), Source: Ptr("Zoë & Co"), Probability: Ptr(int64(7)), Priority: Ptr("low"), EarnestMoneyDueDate: Ptr("2027-03-04"), OptionEndDate: Ptr("2027-03-04"), InspectionDate: Ptr("2027-03-04"), TitleCommitmentDueDate: Ptr("2027-03-04"), TitleObjectionDueDate: Ptr("2027-03-04"), FinancingDueDate: Ptr("2027-03-04"), AssignmentDueDate: Ptr("2027-03-04"), BuyerEarnestMoneyDueDate: Ptr("2027-03-04"), AToBClosingDate: Ptr("2027-03-04"), BToCClosingDate: Ptr("2027-03-04"), DatesDone: []string{"earnest_money_due_date"}, Title: "Zoë & Co", ValueCents: Ptr(int64(7))}); err != nil {
 		t.Error("deals.Create", err)
 	}
 	if _, err := client.Deals.Get(ctx, 7); err != nil {
 		t.Error("deals.Get", err)
 	}
-	if _, err := client.Deals.Update(ctx, 7, DealUpdate{Description: Ptr("Zoë & Co"), DealType: Ptr("Zoë & Co"), ContactID: Ptr(int64(7)), PipelineID: Ptr(int64(7)), StageID: Ptr(int64(7)), ExpectedCloseDate: Ptr("2027-03-04"), PropertyAddress: Ptr("Zoë & Co"), PropertyCity: Ptr("Zoë & Co"), PropertyStateID: Ptr(int64(7)), PropertyZip: Ptr("Zoë & Co"), ArvCents: Ptr(int64(7)), AskingPriceCents: Ptr(int64(7)), RepairEstimateCents: Ptr(int64(7)), OfferCashCents: Ptr(int64(7)), Source: Ptr("Zoë & Co"), Probability: Ptr(int64(7)), Priority: Ptr("low"), EarnestMoneyDueDate: Ptr("2027-03-04"), OptionEndDate: Ptr("2027-03-04"), InspectionDate: Ptr("2027-03-04"), TitleCommitmentDueDate: Ptr("2027-03-04"), TitleObjectionDueDate: Ptr("2027-03-04"), FinancingDueDate: Ptr("2027-03-04"), AssignmentDueDate: Ptr("2027-03-04"), BuyerEarnestMoneyDueDate: Ptr("2027-03-04"), DatesDone: []string{"earnest_money_due_date"}, Title: Ptr("Zoë & Co"), ValueCents: Ptr(int64(7))}); err != nil {
+	if _, err := client.Deals.Update(ctx, 7, DealUpdate{Description: Ptr("Zoë & Co"), DealType: Ptr("Zoë & Co"), ContactID: Ptr(int64(7)), PipelineID: Ptr(int64(7)), StageID: Ptr(int64(7)), ExpectedCloseDate: Ptr("2027-03-04"), PropertyAddress: Ptr("Zoë & Co"), PropertyCity: Ptr("Zoë & Co"), PropertyStateID: Ptr(int64(7)), PropertyZip: Ptr("Zoë & Co"), ArvCents: Ptr(int64(7)), AskingPriceCents: Ptr(int64(7)), RepairEstimateCents: Ptr(int64(7)), OfferCashCents: Ptr(int64(7)), BuyPriceCents: Ptr(int64(7)), ResalePriceCents: Ptr(int64(7)), ClosingCostsCents: Ptr(int64(7)), Source: Ptr("Zoë & Co"), Probability: Ptr(int64(7)), Priority: Ptr("low"), EarnestMoneyDueDate: Ptr("2027-03-04"), OptionEndDate: Ptr("2027-03-04"), InspectionDate: Ptr("2027-03-04"), TitleCommitmentDueDate: Ptr("2027-03-04"), TitleObjectionDueDate: Ptr("2027-03-04"), FinancingDueDate: Ptr("2027-03-04"), AssignmentDueDate: Ptr("2027-03-04"), BuyerEarnestMoneyDueDate: Ptr("2027-03-04"), AToBClosingDate: Ptr("2027-03-04"), BToCClosingDate: Ptr("2027-03-04"), DatesDone: []string{"earnest_money_due_date"}, Title: Ptr("Zoë & Co"), ValueCents: Ptr(int64(7))}); err != nil {
 		t.Error("deals.Update", err)
 	}
 	if err := client.Deals.Delete(ctx, 7); err != nil {
@@ -195,6 +212,23 @@ func every(t *testing.T, client *Client) {
 	}
 	if _, err := client.Classes.List(ctx); err != nil {
 		t.Error("classes.List", err)
+	}
+	if _, err := client.Reports.Kpis(ctx, &ReportsKpisParams{FromMonth: Ptr("Zoë & Co"), ToMonth: Ptr("Zoë & Co"), Source: Ptr("Zoë & Co")}); err != nil {
+		t.Error("reports.Kpis", err)
+	}
+	if _, err := client.Reports.Marketing(ctx, &ReportsMarketingParams{By: Ptr("source"), Period: Ptr("30_days")}); err != nil {
+		t.Error("reports.Marketing", err)
+	}
+	if _, err := client.Reports.MailCampaigns(ctx, &ReportsMailCampaignsParams{Limit: Ptr(int64(7)), Cursor: Ptr("0"), Status: Ptr("draft")}); err != nil {
+		t.Error("reports.MailCampaigns", err)
+	}
+	for _, err := range client.Reports.MailCampaignsAll(ctx, &ReportsMailCampaignsParams{Limit: Ptr(int64(7)), Status: Ptr("draft")}) {
+		if err != nil {
+			t.Error("reports.MailCampaignsAll", err)
+		}
+	}
+	if _, err := client.Reports.MailCampaign(ctx, 7); err != nil {
+		t.Error("reports.MailCampaign", err)
 	}
 	if _, err := client.Webhooks.List(ctx); err != nil {
 		t.Error("webhooks.List", err)

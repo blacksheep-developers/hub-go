@@ -66,6 +66,16 @@ func examples(ctx context.Context, client *hub.Client) error {
 		return err
 	}
 	if err := func() error {
+		contact, err := client.Contacts.Merge(ctx, 4021, hub.ContactMerge{DuplicateID: 4022})
+		if err != nil {
+			return err
+		}
+		fmt.Println(contact.ID, contact.FirstName)
+		return nil
+	}(); err != nil {
+		return err
+	}
+	if err := func() error {
 		page, err := client.Groups.List(ctx)
 		if err != nil {
 			return err
@@ -153,6 +163,31 @@ func examples(ctx context.Context, client *hub.Client) error {
 	}
 	if err := func() error {
 		// All reads every page. List reads one.
+		for message, err := range client.Messages.All(ctx, 4021, nil) {
+			if err != nil {
+				return err
+			}
+			fmt.Println(message.ID, message.Text)
+		}
+		return nil
+	}(); err != nil {
+		return err
+	}
+	if err := func() error {
+		message, err := client.Messages.Send(ctx, 4021, hub.MessageCreate{
+			Channel: "text",
+			Text:    "Is Thursday at 2 still good?",
+		}, hub.IdempotencyKey("order-1042"))
+		if err != nil {
+			return err
+		}
+		fmt.Println(message.ID, message.Text)
+		return nil
+	}(); err != nil {
+		return err
+	}
+	if err := func() error {
+		// All reads every page. List reads one.
 		for task, err := range client.Tasks.All(ctx, nil) {
 			if err != nil {
 				return err
@@ -173,6 +208,18 @@ func examples(ctx context.Context, client *hub.Client) error {
 			return err
 		}
 		fmt.Println(task.ID, task.Title)
+		return nil
+	}(); err != nil {
+		return err
+	}
+	if err := func() error {
+		page, err := client.Tasks.People(ctx)
+		if err != nil {
+			return err
+		}
+		for _, person := range page.Data {
+			fmt.Println(person.ID, person.Name)
+		}
 		return nil
 	}(); err != nil {
 		return err
@@ -552,6 +599,50 @@ func examples(ctx context.Context, client *hub.Client) error {
 		for _, ceClass := range page.Data {
 			fmt.Println(ceClass.ID, ceClass.Name)
 		}
+		return nil
+	}(); err != nil {
+		return err
+	}
+	if err := func() error {
+		report, err := client.Reports.Kpis(ctx, nil)
+		if err != nil {
+			return err
+		}
+		fmt.Println(report.FromMonth, report.ToMonth)
+		return nil
+	}(); err != nil {
+		return err
+	}
+	if err := func() error {
+		page, err := client.Reports.Marketing(ctx, nil)
+		if err != nil {
+			return err
+		}
+		for _, row := range page.Data {
+			fmt.Println(row.Name, row.ProfitCents)
+		}
+		return nil
+	}(); err != nil {
+		return err
+	}
+	if err := func() error {
+		// MailCampaignsAll reads every page. MailCampaigns reads one.
+		for mailCampaign, err := range client.Reports.MailCampaignsAll(ctx, nil) {
+			if err != nil {
+				return err
+			}
+			fmt.Println(mailCampaign.Name, mailCampaign.Responses)
+		}
+		return nil
+	}(); err != nil {
+		return err
+	}
+	if err := func() error {
+		mailCampaign, err := client.Reports.MailCampaign(ctx, 7)
+		if err != nil {
+			return err
+		}
+		fmt.Println(mailCampaign.Name, mailCampaign.Responses)
 		return nil
 	}(); err != nil {
 		return err
