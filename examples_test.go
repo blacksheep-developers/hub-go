@@ -474,6 +474,33 @@ func examples(ctx context.Context, client *hub.Client) error {
 		return err
 	}
 	if err := func() error {
+		analysis, err := client.Homes.AnalyzeDeal(ctx, hub.DealQuestion{
+			Address:    "100 Sample St, Austin, TX 78701",
+			PriceCents: hub.Ptr(int64(17000000)),
+			ArvCents:   hub.Ptr(int64(41000000)),
+		})
+		if err != nil {
+			return err
+		}
+		fmt.Println(analysis.BestPlan, analysis.Condition)
+		return nil
+	}(); err != nil {
+		return err
+	}
+	if err := func() error {
+		record, err := client.Homes.GetPropertyRecord(ctx, hub.RecordQuestion{
+			Address: "100 Sample St, Austin, TX 78701",
+			Zip:     "78701",
+		})
+		if err != nil {
+			return err
+		}
+		fmt.Println(record.OwnerName, record.YearBuilt)
+		return nil
+	}(); err != nil {
+		return err
+	}
+	if err := func() error {
 		me, err := client.Account.Me(ctx)
 		if err != nil {
 			return err

@@ -244,6 +244,27 @@ type Deal struct {
 	UpdatedAt                time.Time `json:"updated_at"`
 }
 
+// DealAnalysis is a record the API returns.
+type DealAnalysis struct {
+	Address string `json:"address"`
+	// One of: A, B, C, D, F.
+	Condition string `json:"condition"`
+	// Worth fixed up
+	Arv *Estimate `json:"arv"`
+	// Worth today
+	AsIs *Estimate `json:"as_is"`
+	// Rent a month
+	Rent    *Estimate `json:"rent"`
+	Repairs Repairs   `json:"repairs"`
+	// One of: wholesale, flip, rental, wrap.
+	BestPlan *string      `json:"best_plan"`
+	Plans    []PlanResult `json:"plans"`
+	// What to send for a fuller answer
+	Missing []string `json:"missing"`
+	// Words to show a person beside the figures
+	Notes []string `json:"notes"`
+}
+
 // DealCreate is a record the API takes.
 type DealCreate struct {
 	Description *string `json:"description,omitempty"`
@@ -293,6 +314,28 @@ type DealCreate struct {
 type DealPage struct {
 	Data       []Deal  `json:"data"`
 	NextCursor *string `json:"next_cursor"`
+}
+
+// DealQuestion: Only the address is needed. Anything you send is used instead of our own figure.
+type DealQuestion struct {
+	// Street, city and ZIP code: 100 Sample St, Austin, TX 78701
+	Address string `json:"address"`
+	// What you would pay for it
+	PriceCents *int64 `json:"price_cents,omitempty"`
+	// Repairs to make it like new, before any cushion. The agent's cushion, 10% unless they changed it, is added.
+	RepairsCents *int64 `json:"repairs_cents,omitempty"`
+	// Worth fixed up
+	ArvCents *int64 `json:"arv_cents,omitempty"`
+	// Worth today
+	AsIsCents *int64 `json:"as_is_cents,omitempty"`
+	// Rent a month
+	RentCents *int64 `json:"rent_cents,omitempty"`
+	// A is like new, C needs cosmetic work, F is a gut job. One of: A, B, C, D, F.
+	Condition *string  `json:"condition,omitempty"`
+	Beds      *int64   `json:"beds,omitempty"`
+	Baths     *float64 `json:"baths,omitempty"`
+	Sqft      *int64   `json:"sqft,omitempty"`
+	YearBuilt *int64   `json:"year_built,omitempty"`
 }
 
 // DealUpdate: Send only what changes. null empties a field.
@@ -360,6 +403,17 @@ type Delivery struct {
 type DeliveryPage struct {
 	Data       []Delivery `json:"data"`
 	NextCursor *string    `json:"next_cursor"`
+}
+
+// Estimate is a record the API returns.
+type Estimate struct {
+	Cents     int64  `json:"cents"`
+	LowCents  *int64 `json:"low_cents"`
+	HighCents *int64 `json:"high_cents"`
+	// sales: homes sold or leased nearby. county: the county's value. hud: HUD's fair rent. investor_rule: what a cash investor would pay. sent: your own. One of: sales, county, hud, investor_rule, sent.
+	Basis string `json:"basis"`
+	// How many sales or leases, when basis is sales
+	BasedOn *int64 `json:"based_on"`
 }
 
 // Event is a record the API returns.
@@ -502,6 +556,27 @@ type PipelineList struct {
 	NextCursor *string    `json:"next_cursor"`
 }
 
+// PlanResult is a record the API returns.
+type PlanResult struct {
+	// One of: wholesale, flip, rental, wrap.
+	Plan string `json:"plan"`
+	// Against the agent's own targets. One of: A, B, C, D, F.
+	Grade *string `json:"grade"`
+	// After every cost, over the whole plan: for a rental, the years it is kept
+	ProfitCents *int64 `json:"profit_cents"`
+	// Cash each month, for a rental or a wrap
+	MonthlyCents    *int64 `json:"monthly_cents"`
+	CashNeededCents *int64 `json:"cash_needed_cents"`
+	// A year's cash on the cash left in
+	CashOnCashPct *float64 `json:"cash_on_cash_pct"`
+	// How long the plan runs
+	Months *int64 `json:"months"`
+	// The most to pay and still meet the agent's targets
+	MaxPriceCents *int64 `json:"max_price_cents"`
+	// What is missing, when there is no result
+	WhyNot *string `json:"why_not"`
+}
+
 // Profile is a record the API returns.
 type Profile struct {
 	ID            int64   `json:"id"`
@@ -516,6 +591,29 @@ type Profile struct {
 	PhotoURL      *string `json:"photo_url"`
 }
 
+// PropertyRecord is a record the API returns.
+type PropertyRecord struct {
+	County    string  `json:"county"`
+	Address   string  `json:"address"`
+	City      *string `json:"city"`
+	Zip       *string `json:"zip"`
+	OwnerName *string `json:"owner_name"`
+	// The county hides this owner
+	Confidential   bool     `json:"confidential"`
+	MailingAddress *string  `json:"mailing_address"`
+	MailingCity    *string  `json:"mailing_city"`
+	MailingState   *string  `json:"mailing_state"`
+	MailingZip     *string  `json:"mailing_zip"`
+	YearBuilt      *int64   `json:"year_built"`
+	LivingSqft     *int64   `json:"living_sqft"`
+	LandAcres      *float64 `json:"land_acres"`
+	// The county's value
+	MarketValueCents *int64 `json:"market_value_cents"`
+	TaxYear          *int64 `json:"tax_year"`
+	// When the county's file is from
+	AsOf *string `json:"as_of"`
+}
+
 // Purchase is a record the API returns.
 type Purchase struct {
 	ListID    int64 `json:"list_id"`
@@ -528,6 +626,14 @@ type Purchase struct {
 	ContactIDs   []int64 `json:"contact_ids"`
 	// One of: no_more_leads, wallet_empty.
 	StoppedBecause *string `json:"stopped_because"`
+}
+
+// RecordQuestion: In the body, so an address never sits in a web log.
+type RecordQuestion struct {
+	// The street address, with any unit: 100 Sample St
+	Address string `json:"address"`
+	// Its five digit ZIP code
+	Zip string `json:"zip"`
 }
 
 // Reminder is a record the API returns.
@@ -570,6 +676,16 @@ type ReminderUpdate struct {
 	Completed   *bool      `json:"completed,omitempty"`
 	// Clear names values to empty, as the API spells them: "due_date".
 	Clear []string `json:"-"`
+}
+
+// Repairs is a record the API returns.
+type Repairs struct {
+	// To make it like new
+	FullCents *int64 `json:"full_cents"`
+	// To make it ready to rent
+	RentReadyCents *int64 `json:"rent_ready_cents"`
+	// One of: estimate, sent.
+	Basis string `json:"basis"`
 }
 
 // Stage is a record the API returns.
@@ -1304,6 +1420,27 @@ func (s *ListsService) Buy(ctx context.Context, listID int64, body BuyLeads, opt
 	return out, nil
 }
 
+// HomesService is the homes part of the API.
+type HomesService struct{ t *transport }
+
+// AnalyzeDeal: Analyze a deal. Needs `analysis:read`.
+func (s *HomesService) AnalyzeDeal(ctx context.Context, body DealQuestion) (*DealAnalysis, error) {
+	out := new(DealAnalysis)
+	if err := s.t.send(ctx, "POST", "/deal-analysis", call{body: body}, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// GetPropertyRecord: Look up a county property record. Needs `property:read`.
+func (s *HomesService) GetPropertyRecord(ctx context.Context, body RecordQuestion) (*PropertyRecord, error) {
+	out := new(PropertyRecord)
+	if err := s.t.send(ctx, "POST", "/property-record", call{body: body}, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // TransactionsService is the transactions part of the API.
 type TransactionsService struct{ t *transport }
 
@@ -1461,6 +1598,7 @@ type Client struct {
 	Appointments *AppointmentsService
 	Campaigns    *CampaignsService
 	Lists        *ListsService
+	Homes        *HomesService
 	Transactions *TransactionsService
 	Events       *EventsService
 	Classes      *ClassesService
@@ -1482,6 +1620,7 @@ func NewClient(apiKey string, options ...Option) *Client {
 		Appointments: &AppointmentsService{t},
 		Campaigns:    &CampaignsService{t},
 		Lists:        &ListsService{t},
+		Homes:        &HomesService{t},
 		Transactions: &TransactionsService{t},
 		Events:       &EventsService{t},
 		Classes:      &ClassesService{t},

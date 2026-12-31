@@ -170,6 +170,12 @@ func every(t *testing.T, client *Client) {
 	if _, err := client.Lists.Buy(ctx, 7, BuyLeads{MaxLeads: int64(7)}); err != nil {
 		t.Error("lists.Buy", err)
 	}
+	if _, err := client.Homes.AnalyzeDeal(ctx, DealQuestion{Address: "Zoë & Co", PriceCents: Ptr(int64(7)), RepairsCents: Ptr(int64(7)), ArvCents: Ptr(int64(7)), AsIsCents: Ptr(int64(7)), RentCents: Ptr(int64(7)), Condition: Ptr("A"), Beds: Ptr(int64(7)), Baths: Ptr(1.5), Sqft: Ptr(int64(7)), YearBuilt: Ptr(int64(7))}); err != nil {
+		t.Error("homes.AnalyzeDeal", err)
+	}
+	if _, err := client.Homes.GetPropertyRecord(ctx, RecordQuestion{Address: "Zoë & Co", Zip: "Zoë & Co"}); err != nil {
+		t.Error("homes.GetPropertyRecord", err)
+	}
 	if _, err := client.Account.Me(ctx); err != nil {
 		t.Error("account.Me", err)
 	}
